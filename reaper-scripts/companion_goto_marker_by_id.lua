@@ -133,6 +133,32 @@ local function jump_to_number_live(nr)
 	return false
 end
 
+-- Neue Marker (z.B. live erstellte) in die Zuordnung aufnehmen, ohne bestehende
+-- Eintraege zu ueberschreiben. So bleiben alte Nummern stabil, neue Nummern werden
+-- an ihre GUID gebunden.
+local function merge_new_markers(map)
+	local changed = false
+	local i = 0
+	while true do
+		local retval, isrgn, pos, rgnend, name, markrgnindex = reaper.EnumProjectMarkers3(0, i)
+		if retval == 0 then
+			break
+		end
+		if not isrgn then
+			local guid = reaper.GetSetProjectInfo_String(0, 'MARKER_GUID:' .. i, '', false)
+			if guid ~= '' and map[markrgnindex] == nil then
+				map[markrgnindex] = guid
+				changed = true
+			end
+		end
+		i = i + 1
+	end
+	if changed then
+		write_map(map)
+	end
+	return map
+end
+
 local arg = get_osc_float_arg()
 
 if arg == nil then
@@ -141,8 +167,9 @@ if arg == nil then
 	return
 end
 
-local map = read_map()
-if map and map[arg] then
+local map = read_map() or {}
+map = merge_new_markers(map)
+if map[arg] then
 	if jump_to_guid(map[arg]) then
 		return
 	end

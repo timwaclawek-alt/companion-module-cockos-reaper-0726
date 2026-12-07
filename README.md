@@ -32,11 +32,15 @@ als `<Projekt>.companion-markers.txt`). Jeder Sprung loest die Nummer ueber dies
 auf. Fallback: Live-Aufloesung ueber die aktuell angezeigte Nummer.
 
 **Ablauf:**
-1. Installer ausfuehren (installiert beide Lua-Scripts + OSC-Bindings, siehe unten).
+1. Installer ausfuehren (installiert die Lua-Scripts + OSC-Bindings, siehe unten).
 2. REAPER neu starten, dann **einmalig** die Action **„Companion: Go to marker by stable ID"**
    in REAPER manuell ausfuehren (Actions -> suchen), um den Snapshot fuer das aktuelle Projekt
    zu erstellen. Bei neuen Projekten jeweils einmal wiederholen.
-3. In Companion die Aktion **„Go To Marker (stable ID)"** verwenden und die Marker-Nummer
+3. Optional fuer vollautomatischen Betrieb: Action **„Companion: Marker-ID watcher"** starten
+   (laeuft per defer im Hintergrund und traegt neu erstellte Marker automatisch in die
+   Zuordnung ein, ohne bestehende Eintraege zu veraendern). Alternativ bei jedem Sprung:
+   Das Script uebernimmt neue Nummern sowieso automatisch (Merge bei jedem Aufruf).
+4. In Companion die Aktion **„Go To Marker (stable ID)"** verwenden und die Marker-Nummer
    eingeben.
 
 ## Go To Marker by ID (GUID)
