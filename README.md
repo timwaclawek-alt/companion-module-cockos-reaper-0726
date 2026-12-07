@@ -1,3 +1,71 @@
 # companion-module-cockos-reaper
 
 See HELP.md and LICENSE
+
+## Go To Marker by ID (GUID)
+
+The stock action **Go To Marker** sends the OSC message `/marker/<n>`, which REAPER
+interprets as the *chronological* marker number (counted from the start of the
+project). As soon as a new marker is inserted somewhere in the middle, all numbers
+after it shift and the wrong marker is jumped to.
+
+This fork adds a second action, **Go To Marker by ID (GUID)**, which jumps to a marker
+by its *stable GUID* instead. The GUID never changes, no matter how many markers are
+added, moved or deleted. The marker GUID can be seen in REAPER's marker list
+(Marker window / right-click a marker) and can also be passed via Companion variables.
+
+### How it works
+
+The Companion action sends the custom OSC message
+
+```
+/companion/goto_marker_guid  s  "{GUID-OF-THE-MARKER}"
+```
+
+REAPER has no built-in OSC handler for GUID-based marker jumps, so a **single** Lua
+script (`reaper-scripts/companion_goto_marker_by_guid.lua`) is bound to that OSC
+address. The script receives the GUID as its OSC string argument
+(via `reaper.get_action_context()`), looks up the matching marker GUID with
+`reaper.GetSetProjectInfo_String(proj, 'MARKER_GUID:<idx>')` and moves the edit cursor
+to that marker with `reaper.SetEditCurPos()`.
+
+So instead of one script per marker ID, you only need **one** script in total.
+
+### Setup in REAPER (one time) — via installer (recommended)
+
+The `installer/` folder contains a ready-to-use installer that copies the script and
+adds both config entries automatically (idempotent, safe to run multiple times):
+
+- **macOS:** double-click `installer/install-macos.command` (or run `installer/install.sh`
+  in a terminal). Uses `~/Library/Application Support/REAPER`.
+- **Windows:** double-click `installer/install.bat` (or run `installer/install.ps1`
+  in PowerShell). Uses `%APPDATA%\REAPER`.
+
+Both honor the `REAPER_RESOURCE_PATH` environment variable if REAPER is installed in a
+custom location.
+
+### Manual setup in REAPER
+
+1. Copy `reaper-scripts/companion_goto_marker_by_guid.lua` into your REAPER scripts
+   folder, e.g. `~/Library/Application Support/REAPER/Scripts/` (macOS) or
+   `%APPDATA%\REAPER\Scripts\` (Windows).
+2. Register it as a custom action in `reaper-kb.ini` (same folder as the Scripts
+   folder), add this line:
+
+   ```
+   SCR 4 0 COMPANION_GOTO_MARKER_BY_GUID "Companion: Go to marker by GUID" "companion_goto_marker_by_guid.lua"
+   ```
+
+3. Bind the OSC address to that action in `reaper-osc-actions.ini` (same folder), add
+   this line:
+
+   ```
+   "/companion/goto_marker_guid" 0 0 _COMPANION_GOTO_MARKER_BY_GUID
+   ```
+
+   (Alternatively: Actions dialog → select the action → "Add" → "Listen..." and send
+   the OSC message once.)
+4. In REAPER: **Preferences → Control/OSC/web → Edit** your OSC control surface and
+   enable **"Allow binding messages to REAPER actions and FX learn"**.
+5. Restart REAPER, then use the Companion action **Go To Marker by ID (GUID)** and
+   enter the marker's GUID.

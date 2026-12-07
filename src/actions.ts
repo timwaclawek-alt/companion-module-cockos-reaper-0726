@@ -23,6 +23,7 @@ export enum ActionId {
 	ToggleClick = 'click',
 	ToggleRepeat = 'repeat',
 	GotoMarker = 'goto_marker',
+	GotoMarkerId = 'goto_marker_id',
 	GotoRegion = 'goto_region',
 
 	// Track
@@ -99,6 +100,42 @@ export function GetActionsList(getContext: () => ActionContext): CompanionAction
 				const message = new OscMessage(`/marker/${evt.options.marker}`)
 
 				// TODO: replace with built-in when it is supported
+				context.reaper.sendOscMessage(message)
+			},
+		},
+		[ActionId.GotoMarkerId]: {
+			name: 'Go To Marker by ID (GUID)',
+			description:
+				'Springt zu einem Marker anhand seiner stabilen ID (GUID), nicht anhand der chronologischen Nummer. ' +
+				'Erfordert das einmalige Einrichten des Lua-Scripts "companion_goto_marker_by_guid.lua" in REAPER ' +
+				'(siehe README.md).',
+			options: [
+				BasicTextInput(
+					'Marker ID (GUID)',
+					'marker_guid',
+					undefined,
+					true,
+					true
+				),
+			],
+			callback: async (evt, ctx) => {
+				const context = getContext()
+
+				let guid = evt.options.marker_guid
+
+				if (typeof guid !== 'string') {
+					return
+				}
+
+				guid = (await ctx.parseVariablesInString(guid)).trim()
+
+				if (guid === '') {
+					context.log('warn', 'Go To Marker by ID: empty marker GUID')
+					return
+				}
+
+				const message = new StringMessage('/companion/goto_marker_guid', guid)
+
 				context.reaper.sendOscMessage(message)
 			},
 		},
