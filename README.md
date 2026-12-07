@@ -2,6 +2,26 @@
 
 See HELP.md and LICENSE
 
+## Installation in Companion (5.x, e.g. 5.1.4)
+
+This fork is not in the official module store, so it is loaded as a developer/extra module:
+
+1. Clone or download this repository and build it (requires Node.js + yarn, e.g. `brew install yarn`):
+
+   ```bash
+   git clone git@github.com:timwaclawek-alt/companion-module-cockos-reaper-0726.git ~/companion-module-dev/companion-module-cockos-reaper-0726
+   cd ~/companion-module-dev/companion-module-cockos-reaper-0726
+   yarn install
+   yarn build        # creates dist/ — without it Companion cannot load the module
+   ```
+
+   (If yarn complains about the node engine, use `yarn install --ignore-engines` and `yarn --ignore-engines build`.)
+
+2. In the Companion app: **Settings (gear, top right) → Server configuration → "Paths & developer options" → "Extra module path"** and select the folder that *contains* the module folder, e.g. `~/companion-module-dev`.
+   (Alternative: environment variable `COMPANION_DEV_MODULES=~/companion-module-dev` or CLI flag `--extra-module-path ~/companion-module-dev`.)
+3. Restart Companion.
+4. Add a connection: **Add connection → Cockos: REAPER → choose the "dev" version** of your fork. The new action **"Go To Marker by ID (GUID)"** is available there.
+
 ## Go To Marker by ID (GUID)
 
 The stock action **Go To Marker** sends the OSC message `/marker/<n>`, which REAPER
