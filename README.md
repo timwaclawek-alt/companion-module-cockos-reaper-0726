@@ -22,26 +22,23 @@ This fork is not in the official module store, so it is loaded as a developer/ex
 3. Restart Companion.
 4. Add a connection: **Add connection → Cockos: REAPER → choose the "dev" version** of your fork. The new action **"Go To Marker by ID (GUID)"** is available there.
 
-## Go To Marker (stable ID) — Marker-Nummer eingeben, immer den richtigen Marker treffen
+## Go To Marker by ID — Marker-Nummer eingeben, Nummer wird live aufgelöst
 
-Die Aktion **Go To Marker (stable ID)** nimmt die **angezeigte Marker-Nummer** (z. B. 41).
-Damit dabei auch nach dem Einfuegen neuer Marker immer derselbe Marker getroffen wird,
-legt das Lua-Script `reaper-scripts/companion_goto_marker_by_id.lua` **einmalig pro
-Projekt** eine Zuordnung `Nummer -> GUID` an (Snapshot, gespeichert neben der Projektdatei
-als `<Projekt>.companion-markers.txt`). Jeder Sprung loest die Nummer ueber diese Zuordnung
-auf. Fallback: Live-Aufloesung ueber die aktuell angezeigte Nummer.
+Die Aktion **Go To Marker by ID** nimmt die **Marker-Nummer** (z. B. 41). Companion sendet
+die Nummer als OSC-Float an `/companion/goto_marker_id`. Das Lua-Script
+`reaper-scripts/companion_goto_marker_by_id.lua` durchsucht die Markerliste **live** und
+springt zum Marker mit genau dieser Nummer – genau wie die frueheren Einzel-Scripts
+(`goto_marker_00XX.lua`), nur mit variabler Nummer statt fest kodierter ID. Ein Script
+reicht also fuer alle Marker.
+
+**Hinweis:** Die Nummer ist die chronologische Anzeige-Nummer. Wird vor einem Marker ein
+neuer eingefuegt, verschieben sich die Nummern. Wer eine positionsunabhaengige, stabile
+Adresse braucht, nutzt stattdessen die Aktion **Go To Marker by ID (GUID)** (unten).
 
 **Ablauf:**
 1. Installer ausfuehren (installiert die Lua-Scripts + OSC-Bindings, siehe unten).
-2. REAPER neu starten, dann **einmalig** die Action **„Companion: Go to marker by stable ID"**
-   in REAPER manuell ausfuehren (Actions -> suchen), um den Snapshot fuer das aktuelle Projekt
-   zu erstellen. Bei neuen Projekten jeweils einmal wiederholen.
-3. Optional fuer vollautomatischen Betrieb: Action **„Companion: Marker-ID watcher"** starten
-   (laeuft per defer im Hintergrund und traegt neu erstellte Marker automatisch in die
-   Zuordnung ein, ohne bestehende Eintraege zu veraendern). Alternativ bei jedem Sprung:
-   Das Script uebernimmt neue Nummern sowieso automatisch (Merge bei jedem Aufruf).
-4. In Companion die Aktion **„Go To Marker (stable ID)"** verwenden und die Marker-Nummer
-   eingeben.
+2. REAPER neu starten.
+3. In Companion die Aktion **„Go To Marker by ID"** verwenden und die Marker-Nummer eingeben.
 
 ## Go To Marker by ID (GUID)
 

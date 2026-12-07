@@ -141,12 +141,10 @@ export function GetActionsList(getContext: () => ActionContext): CompanionAction
 			},
 		},
 		[ActionId.GotoMarkerStable]: {
-			name: 'Go To Marker (stable ID)',
+			name: 'Go To Marker by ID',
 			description:
-				'Springt zu einem Marker anhand der angezeigten Marker-Nummer (z.B. 41). Die Nummer wird ueber eine ' +
-				'pro Projekt gespeicherte Zuordnung (Nummer -> GUID) aufgeloest, sodass neu eingefuegte Marker die ' +
-				'Nummerierung nicht verschieben. Einmalig pro Projekt das Lua-Script "companion_goto_marker_by_id.lua" ' +
-				'manuell aus den Actions ausfuehren, um den Snapshot zu erstellen (siehe README.md).',
+				'Springt zum Marker mit der angegebenen Nummer. Companion uebergibt die Nummer per OSC an das Lua-Script ' +
+				'"companion_goto_marker_by_id.lua" in REAPER, das die Markerliste live durchsucht (siehe README.md).',
 			options: [
 				{
 					type: 'number',

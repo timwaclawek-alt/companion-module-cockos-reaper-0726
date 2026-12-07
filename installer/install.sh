@@ -15,9 +15,8 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 LUA_SRC="$SCRIPT_DIR/../reaper-scripts/companion_goto_marker_by_guid.lua"
 LUA_SRC2="$SCRIPT_DIR/../reaper-scripts/companion_goto_marker_by_id.lua"
-LUA_SRC3="$SCRIPT_DIR/../reaper-scripts/companion_marker_watch.lua"
 
-if [[ ! -f "$LUA_SRC" || ! -f "$LUA_SRC2" || ! -f "$LUA_SRC3" ]]; then
+if [[ ! -f "$LUA_SRC" || ! -f "$LUA_SRC2" ]]; then
 	echo "FEHLER: Lua-Scripts nicht gefunden. Bitte das komplette Repository verwenden." >&2
 	exit 1
 fi
@@ -39,16 +38,14 @@ echo "REAPER-Verzeichnis: $REAPER_DIR"
 mkdir -p "$REAPER_DIR/Scripts"
 cp "$LUA_SRC" "$REAPER_DIR/Scripts/companion_goto_marker_by_guid.lua"
 cp "$LUA_SRC2" "$REAPER_DIR/Scripts/companion_goto_marker_by_id.lua"
-cp "$LUA_SRC3" "$REAPER_DIR/Scripts/companion_marker_watch.lua"
-echo "OK: Scripts installiert -> $REAPER_DIR/Scripts/companion_*.lua"
+echo "OK: Scripts installiert -> $REAPER_DIR/Scripts/companion_goto_marker_by_*.lua"
 
 # 2. Custom Actions in reaper-kb.ini registrieren
 KB_INI="$REAPER_DIR/reaper-kb.ini"
 touch "$KB_INI"
 for ENTRY in \
 	'SCR 4 0 COMPANION_GOTO_MARKER_BY_GUID "Companion: Go to marker by GUID" "companion_goto_marker_by_guid.lua"|COMPANION_GOTO_MARKER_BY_GUID' \
-	'SCR 4 0 COMPANION_GOTO_MARKER_BY_ID "Companion: Go to marker by stable ID" "companion_goto_marker_by_id.lua"|COMPANION_GOTO_MARKER_BY_ID' \
-	'SCR 4 0 COMPANION_MARKER_WATCH "Companion: Marker-ID watcher" "companion_marker_watch.lua"|COMPANION_MARKER_WATCH'
+	'SCR 4 0 COMPANION_GOTO_MARKER_BY_ID "Companion: Go to marker by ID" "companion_goto_marker_by_id.lua"|COMPANION_GOTO_MARKER_BY_ID'
 do
 	LINE="${ENTRY%%|*}"
 	KEY="${ENTRY##*|}"
