@@ -14,9 +14,10 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 LUA_SRC="$SCRIPT_DIR/../reaper-scripts/companion_goto_marker_by_guid.lua"
+LUA_SRC2="$SCRIPT_DIR/../reaper-scripts/companion_goto_marker_by_id.lua"
 
-if [[ ! -f "$LUA_SRC" ]]; then
-	echo "FEHLER: $LUA_SRC nicht gefunden. Bitte das komplette Repository verwenden." >&2
+if [[ ! -f "$LUA_SRC" || ! -f "$LUA_SRC2" ]]; then
+	echo "FEHLER: Lua-Scripts nicht gefunden. Bitte das komplette Repository verwenden." >&2
 	exit 1
 fi
 
@@ -36,29 +37,42 @@ echo "REAPER-Verzeichnis: $REAPER_DIR"
 # 1. Lua-Script kopieren
 mkdir -p "$REAPER_DIR/Scripts"
 cp "$LUA_SRC" "$REAPER_DIR/Scripts/companion_goto_marker_by_guid.lua"
-echo "OK: Script installiert -> $REAPER_DIR/Scripts/companion_goto_marker_by_guid.lua"
+cp "$LUA_SRC2" "$REAPER_DIR/Scripts/companion_goto_marker_by_id.lua"
+echo "OK: Scripts installiert -> $REAPER_DIR/Scripts/companion_goto_marker_by_*.lua"
 
-# 2. Custom Action in reaper-kb.ini registrieren
+# 2. Custom Actions in reaper-kb.ini registrieren
 KB_INI="$REAPER_DIR/reaper-kb.ini"
-KB_LINE='SCR 4 0 COMPANION_GOTO_MARKER_BY_GUID "Companion: Go to marker by GUID" "companion_goto_marker_by_guid.lua"'
 touch "$KB_INI"
-if grep -qF 'COMPANION_GOTO_MARKER_BY_GUID' "$KB_INI"; then
-	echo "OK: Custom Action bereits in reaper-kb.ini registriert."
-else
-	echo "$KB_LINE" >> "$KB_INI"
-	echo "OK: Custom Action zu reaper-kb.ini hinzugefuegt."
-fi
+for ENTRY in \
+	'SCR 4 0 COMPANION_GOTO_MARKER_BY_GUID "Companion: Go to marker by GUID" "companion_goto_marker_by_guid.lua"|COMPANION_GOTO_MARKER_BY_GUID' \
+	'SCR 4 0 COMPANION_GOTO_MARKER_BY_ID "Companion: Go to marker by stable ID" "companion_goto_marker_by_id.lua"|COMPANION_GOTO_MARKER_BY_ID'
+do
+	LINE="${ENTRY%%|*}"
+	KEY="${ENTRY##*|}"
+	if grep -qF "$KEY" "$KB_INI"; then
+		echo "OK: Custom Action $KEY bereits in reaper-kb.ini registriert."
+	else
+		echo "$LINE" >> "$KB_INI"
+		echo "OK: Custom Action $KEY zu reaper-kb.ini hinzugefuegt."
+	fi
+done
 
-# 3. OSC-Adresse an die Action binden
+# 3. OSC-Adressen an die Actions binden
 OSC_INI="$REAPER_DIR/reaper-osc-actions.ini"
-OSC_LINE='"/companion/goto_marker_guid" 0 0 _COMPANION_GOTO_MARKER_BY_GUID'
 touch "$OSC_INI"
-if grep -qF '"/companion/goto_marker_guid"' "$OSC_INI"; then
-	echo "OK: OSC-Binding bereits in reaper-osc-actions.ini vorhanden."
-else
-	echo "$OSC_LINE" >> "$OSC_INI"
-	echo "OK: OSC-Binding zu reaper-osc-actions.ini hinzugefuegt."
-fi
+for ENTRY in \
+	'"/companion/goto_marker_guid" 0 0 _COMPANION_GOTO_MARKER_BY_GUID|/companion/goto_marker_guid' \
+	'"/companion/goto_marker_id" 0 0 _COMPANION_GOTO_MARKER_BY_ID|/companion/goto_marker_id'
+do
+	LINE="${ENTRY%%|*}"
+	KEY="${ENTRY##*|}"
+	if grep -qF "\"$KEY\"" "$OSC_INI"; then
+		echo "OK: OSC-Binding $KEY bereits in reaper-osc-actions.ini vorhanden."
+	else
+		echo "$LINE" >> "$OSC_INI"
+		echo "OK: OSC-Binding $KEY zu reaper-osc-actions.ini hinzugefuegt."
+	fi
+done
 
 echo
 echo "Installation abgeschlossen."

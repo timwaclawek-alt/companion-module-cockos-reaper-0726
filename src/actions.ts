@@ -24,6 +24,7 @@ export enum ActionId {
 	ToggleRepeat = 'repeat',
 	GotoMarker = 'goto_marker',
 	GotoMarkerId = 'goto_marker_id',
+	GotoMarkerStable = 'goto_marker_stable',
 	GotoRegion = 'goto_region',
 
 	// Track
@@ -135,6 +136,31 @@ export function GetActionsList(getContext: () => ActionContext): CompanionAction
 				}
 
 				const message = new StringMessage('/companion/goto_marker_guid', guid)
+
+				context.reaper.sendOscMessage(message)
+			},
+		},
+		[ActionId.GotoMarkerStable]: {
+			name: 'Go To Marker (stable ID)',
+			description:
+				'Springt zu einem Marker anhand der angezeigten Marker-Nummer (z.B. 41). Die Nummer wird ueber eine ' +
+				'pro Projekt gespeicherte Zuordnung (Nummer -> GUID) aufgeloest, sodass neu eingefuegte Marker die ' +
+				'Nummerierung nicht verschieben. Einmalig pro Projekt das Lua-Script "companion_goto_marker_by_id.lua" ' +
+				'manuell aus den Actions ausfuehren, um den Snapshot zu erstellen (siehe README.md).',
+			options: [
+				{
+					type: 'number',
+					label: 'Marker Number',
+					id: 'marker',
+					default: 1,
+					min: 1,
+					max: 1024,
+				},
+			],
+			callback: (evt) => {
+				const context = getContext()
+
+				const message = new FloatMessage('/companion/goto_marker_id', Number(evt.options.marker))
 
 				context.reaper.sendOscMessage(message)
 			},
