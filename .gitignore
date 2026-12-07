@@ -5,4 +5,4 @@ dist/
 pkg
 pkg.tgz
 
-old/
+old/.DS_Store
