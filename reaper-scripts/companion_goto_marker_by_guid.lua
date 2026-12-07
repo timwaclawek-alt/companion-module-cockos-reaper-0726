@@ -31,7 +31,7 @@ end
 
 local guid = get_osc_string_arg()
 if not guid or guid == '' then
-	reaper.ShowMessageBox('Companion: Keine Marker-GUID empfangen.', 'Go to marker by GUID', 0)
+	reaper.ShowMessageBox('Companion: no marker GUID received.', 'Go to marker by GUID', 0)
 	return
 end
 
@@ -61,4 +61,4 @@ for i = 0, count - 1 do
 	end
 end
 
-reaper.ShowMessageBox('Companion: Marker mit GUID "' .. guid .. '" nicht gefunden.', 'Go to marker by GUID', 0)
+reaper.ShowMessageBox('Companion: Marker with GUID "' .. guid .. '" not found.', 'Go to marker by GUID', 0)

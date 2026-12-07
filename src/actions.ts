@@ -107,9 +107,9 @@ export function GetActionsList(getContext: () => ActionContext): CompanionAction
 		[ActionId.GotoMarkerId]: {
 			name: 'Go To Marker by ID (GUID)',
 			description:
-				'Springt zu einem Marker anhand seiner stabilen ID (GUID), nicht anhand der chronologischen Nummer. ' +
-				'Erfordert das einmalige Einrichten des Lua-Scripts "companion_goto_marker_by_guid.lua" in REAPER ' +
-				'(siehe README.md).',
+				'Jumps to a marker by its stable ID (GUID) instead of the chronological marker number. ' +
+				'Requires the one-time setup of the Lua script "companion_goto_marker_by_guid.lua" in REAPER ' +
+				'(see README.md / run the installer).',
 			options: [
 				BasicTextInput(
 					'Marker ID (GUID)',
@@ -143,8 +143,9 @@ export function GetActionsList(getContext: () => ActionContext): CompanionAction
 		[ActionId.GotoMarkerStable]: {
 			name: 'Go To Marker by ID',
 			description:
-				'Springt zum Marker mit der angegebenen Nummer. Companion uebergibt die Nummer per OSC an das Lua-Script ' +
-				'"companion_goto_marker_by_id.lua" in REAPER, das die Markerliste live durchsucht (siehe README.md).',
+				'Jumps to the marker with the given ID number. Companion sends the number via OSC to the Lua script ' +
+				'"companion_goto_marker_by_id.lua" in REAPER, which scans the marker list live by marker ID ' +
+				'(not by chronological position). See README.md / run the installer.',
 			options: [
 				{
 					type: 'number',

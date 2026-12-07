@@ -23,13 +23,8 @@ local function get_osc_float_arg()
 end
 
 local nr = get_osc_float_arg()
-
--- Debug: raw context + geparste Nummer sichtbar machen
-local _, _, _, _, _, _, _, rawctx = reaper.get_action_context()
-reaper.ShowConsoleMsg('companion_goto_marker_by_id ctx=[' .. tostring(rawctx) .. '] nr=' .. tostring(nr) .. '\n')
-
 if not nr then
-	reaper.ShowMessageBox('Companion: Keine Marker-Nummer empfangen.\nctx=' .. tostring(rawctx), 'Go to marker by ID', 0)
+	reaper.ShowMessageBox('Companion: no marker number received.', 'Go to marker by ID', 0)
 	return
 end
 
@@ -40,12 +35,10 @@ while true do
 		break
 	end
 	if not isrgn and markrgnindex == nr then
-		reaper.ShowConsoleMsg('companion_goto_marker_by_id: jump to marker ' .. nr .. ' at ' .. pos .. '\n')
 		reaper.SetEditCurPos(pos, true, true)
 		return
 	end
 	i = i + 1
 end
 
-reaper.ShowConsoleMsg('companion_goto_marker_by_id: marker ' .. tostring(nr) .. ' NOT found\n')
-reaper.ShowMessageBox('Companion: Marker Nr. ' .. tostring(nr) .. ' nicht gefunden.', 'Go to marker by ID', 0)
+reaper.ShowMessageBox('Companion: marker no. ' .. tostring(nr) .. ' not found.', 'Go to marker by ID', 0)
